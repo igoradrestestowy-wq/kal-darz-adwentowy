@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071b1a">
+<title>Kalendarz Adwentowy</title>
+<style>
+:root{--bg:#071b1a;--panel:#102b28;--panel2:#163832;--gold:#e7c77b;--gold2:#f7e7b5;--cream:#fff8e8;--muted:#a9c1b6;--red:#a83c42;--green:#2d6654}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1a4539 0%,#0b2925 42%,#061513 100%);color:var(--cream);font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.65}
+.wrap{position:relative;z-index:1;width:min(1100px,94%);margin:auto;padding:28px 0 48px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font:600 12px/1.2 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.pill,.btn{border:1px solid #c9ad6a66;background:#0b211f;color:var(--gold2);border-radius:999px;padding:9px 14px;font:12px Arial,sans-serif;letter-spacing:.5px}
+.btn{cursor:pointer;transition:.2s}.btn:hover{background:#24483d;transform:translateY(-1px)}
+header{text-align:center;padding:46px 12px 30px}
+.eyebrow{color:var(--gold);font:11px Arial,sans-serif;letter-spacing:5px;text-transform:uppercase}
+h1{font-size:clamp(38px,7vw,72px);font-weight:400;line-height:1.04;margin:14px 0 12px;color:var(--gold2);text-shadow:0 4px 30px #0008}
+.subtitle{font-size:clamp(14px,2vw,18px);color:var(--muted);font-style:italic;margin:0 auto;max-width:550px;line-height:1.6}
+.divider{display:flex;align-items:center;gap:15px;justify-content:center;margin:24px auto;color:var(--gold);font-size:18px}.divider:before,.divider:after{content:"";height:1px;width:75px;background:linear-gradient(90deg,transparent,#c9ad6a99)}
+.status{text-align:center;margin:0 auto 24px;color:var(--muted);font:12px Arial,sans-serif;letter-spacing:.5px}.status strong{color:var(--gold2);font-weight:normal}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px;perspective:1200px}
+.door{position:relative;min-height:130px;border:1px solid #d5b86b88;border-radius:9px;background:linear-gradient(145deg,#1b493d,#0c2925 70%);box-shadow:0 9px 22px #0005,inset 0 0 0 4px #ffffff08;cursor:pointer;overflow:hidden;isolation:isolate;transition:transform .25s,box-shadow .25s,border-color .25s;padding:0;color:var(--gold2)}
+.door:before{content:"";position:absolute;inset:7px;border:1px solid #d5b86b55;border-radius:5px;pointer-events:none}
+.door:after{content:"✦";position:absolute;bottom:12px;right:14px;color:#e7c77b88;font-size:15px}
+.door .number{font-size:clamp(30px,4vw,48px);font-weight:400;position:relative;z-index:1;text-shadow:0 2px 10px #0008}
+.door .label{display:block;font:10px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;margin-top:5px;color:#d9cda9;position:relative;z-index:1}
+.door.available{animation:glow 2.8s ease-in-out infinite;border-color:#f0d48a}
+.door.available:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 14px 28px #0008,0 0 22px #d6b65b33}
+.door.locked{background:linear-gradient(145deg,#152b29,#0a1c1b);border-color:#65736b55;color:#71857b;cursor:not-allowed;filter:saturate(.55)}
+.door.locked .label{color:#81938a}.door.opened{background:linear-gradient(145deg,#725b30,#3c3522);border-color:var(--gold);cursor:pointer}
+.door.opened .number{color:#fff0bf}.door.opened .label{color:#f4dfaa}
+.door .door-face{position:absolute;inset:0;background:linear-gradient(135deg,#235342,#12372f);transform-origin:left center;transition:transform .75s cubic-bezier(.2,.8,.2,1);z-index:2;display:grid;place-items:center;backface-visibility:hidden;border-radius:8px}
+.door.opened .door-face{transform:rotateY(-105deg);pointer-events:none}
+.door .door-face:before{content:"";position:absolute;inset:8px;border:1px solid #d5b86b77;border-radius:4px}
+.door .door-face .number{color:var(--gold2)}
+.door.shake{animation:shake .38s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes glow{0%,100%{box-shadow:0 8px 20px #0004,0 0 0 #e7c77b00}50%{box-shadow:0 8px 22px #0005,0 0 17px #e7c77b38}}
+footer{text-align:center;color:#839a8f;font:11px Arial,sans-serif;letter-spacing:1px;margin:32px 0 0}
+.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);background:#f5e5bb;color:#18342b;padding:13px 20px;border-radius:30px;box-shadow:0 8px 30px #0008;font:13px Arial,sans-serif;opacity:0;pointer-events:none;transition:.25s;z-index:10;text-align:center;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-backdrop{position:fixed;inset:0;background:#020b0ad9;display:none;place-items:center;padding:18px;z-index:20;backdrop-filter:blur(7px)}
+.modal-backdrop.show{display:grid;animation:fade .25s ease}
+.modal{position:relative;width:min(470px,100%);padding:35px 30px 28px;text-align:center;border:1px solid var(--gold);border-radius:14px;background:radial-gradient(circle at 50% 0%,#285442,#102b27 65%);box-shadow:0 25px 80px #000b}
+.modal:before{content:"";position:absolute;inset:8px;border:1px solid #d5b86b55;border-radius:9px;pointer-events:none}
+.modal .day{font:11px Arial,sans-serif;letter-spacing:4px;color:var(--gold);text-transform:uppercase}
+.modal h2{font-size:34px;font-weight:400;color:var(--gold2);margin:13px 0}
+.modal .icon{font-size:42px;margin:12px 0}
+.modal p{color:#d8e1d6;font-size:17px;line-height:1.65;margin:10px 0 25px}
+.close{position:absolute;top:17px;right:18px;background:none;border:0;color:var(--gold2);font-size:25px;cursor:pointer;z-index:2}
+.authbox{margin:30px auto 0;padding:17px;border:1px solid #ffffff1b;border-radius:12px;background:#06181588;max-width:580px}
+.authbox h3{margin:0 0 8px;color:var(--gold2);font-size:17px;font-weight:400}
+.authbox p{margin:0 0 12px;color:var(--muted);font:12px/1.5 Arial,sans-serif}
+.authrow{display:flex;gap:8px;flex-wrap:wrap}
+.authrow input{flex:1;min-width:170px;padding:11px 13px;border:1px solid #bba56b66;border-radius:7px;background:#071b19;color:white;outline:none}
+.authrow input:focus{border-color:var(--gold)}
+.authnote{font:11px Arial,sans-serif;color:#9eb3a7;margin-top:10px;min-height:14px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(max-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.door{min-height:116px}}
+@media(max-width:430px){.wrap{width:92%;padding-top:17px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.door{min-height:105px}.door .label{font-size:9px;letter-spacing:1px}header{padding:36px 5px 22px}.tools{width:100%;justify-content:space-between}.modal{padding:32px 23px 24px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Mini-gry przed otwarciem okienka */
+.game-backdrop{position:fixed;inset:0;background:#020b0af0;display:none;place-items:center;padding:16px;z-index:30;backdrop-filter:blur(8px)}
+.game-backdrop.show{display:grid;animation:fade .2s ease}
+.game-panel{width:min(560px,100%);max-height:92vh;overflow:auto;position:relative;padding:30px 24px 24px;border:1px solid var(--gold);border-radius:16px;background:radial-gradient(circle at 50% 0%,#285442,#102b27 68%);box-shadow:0 25px 80px #000b;text-align:center}
+.game-panel:before{content:"";position:absolute;inset:7px;border:1px solid #d5b86b55;border-radius:11px;pointer-events:none}
+.game-kicker{font:11px Arial,sans-serif;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+.game-panel h2{font-size:clamp(25px,5vw,34px);font-weight:400;color:var(--gold2);margin:10px 0}
+.game-instruction{color:#d8e1d6;font:15px/1.6 Arial,sans-serif;margin:8px auto 18px;max-width:440px}
+.game-area{position:relative;z-index:1;min-height:110px;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:15px 0}
+.game-btn,.game-option{border:1px solid #d5b86b99;border-radius:9px;background:#0a211d;color:var(--gold2);padding:12px 16px;font:15px Arial,sans-serif;cursor:pointer;transition:.15s;min-width:48px}
+.game-btn:hover,.game-option:hover{background:#285442;transform:translateY(-2px)}
+.game-input{width:min(280px,100%);padding:13px;border:1px solid #d5b86b99;border-radius:8px;background:#061715;color:white;font:16px Arial,sans-serif;text-align:center;outline:none}
+.game-feedback{min-height:25px;color:var(--gold2);font:13px Arial,sans-serif;margin:8px 0}
+.game-close{position:absolute;right:17px;top:12px;border:0;background:none;color:var(--gold2);font-size:27px;cursor:pointer;z-index:3}
+.game-progress{font:11px Arial,sans-serif;color:var(--muted);margin-top:10px}
+.game-success{color:#bce6c8!important}
+@media(max-width:430px){.game-panel{padding:28px 17px 20px}.game-btn,.game-option{padding:11px 13px}}
+
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">✦ Zimowa opowieść ✦</div>
+    <div class="tools">
+      <span class="pill" id="counter">0 / 24 otwarte</span>
+    </div>
+  </div>
+  <header>
+    <div class="eyebrow">Grudzień pełen magii</div>
+    <h1>Kalendarz Adwentowy</h1>
+    <p class="subtitle">Każdego dnia czeka na Ciebie mała niespodzianka.<br>Otwórz okienko i poczuj magię Świąt.</p>
+    <div class="divider">❄ ✧ ❄</div>
+    <p class="status" id="dateStatus">Sprawdź, co kryje się za dzisiejszym okienkiem.</p>
+  </header>
+  <main>
+    <div class="grid" id="calendar" aria-label="24 okienka kalendarza adwentowego"></div>
+  </main>
+  <section class="authbox">
+    <h3>☁ Zapis postępów w chmurze</h3>
+    <p>Możesz korzystać z kalendarza bez konta — postęp zapisze się wtedy w tej przeglądarce. Zaloguj się, aby synchronizować otwarte dni z Supabase na różnych urządzeniach.</p>
+    <div class="authrow">
+      <input id="email" type="email" autocomplete="email" placeholder="Adres e-mail">
+      <input id="password" type="password" autocomplete="current-password" placeholder="Hasło (min. 6 znaków)">
+      <button class="btn" id="loginBtn">Zaloguj</button>
+      <button class="btn" id="signupBtn">Utwórz konto</button>
+      <button class="btn" id="logoutBtn" hidden>Wyloguj</button>
+    </div>
+    <div class="authnote" id="authNote">Nie jesteś zalogowany — działa zapis lokalny.</div>
+  </section>
+  <footer>WESOŁYCH ŚWIĄT · NIECH KAŻDY DZIEŃ PRZYNIESIE COŚ DOBREGO</footer>
+</div>
+
+<div class="game-backdrop" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+ <section class="game-panel">
+  <button class="game-close" id="gameClose" aria-label="Zamknij">×</button>
+  <div class="game-kicker" id="gameKicker">Świąteczne wyzwanie</div>
+  <h2 id="gameTitle">Mini-gra</h2>
+  <p class="game-instruction" id="gameInstruction"></p>
+  <div class="game-area" id="gameArea"></div>
+  <div class="game-feedback" id="gameFeedback" aria-live="polite"></div>
+  <div class="game-progress">Ukończ grę, aby odblokować niespodziankę.</div>
+ </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <article class="modal">
+    <button class="close" id="closeModal" aria-label="Zamknij">×</button>
+    <div class="day" id="modalDay">DZIEŃ 1</div>
+    <div class="icon" id="modalIcon">🎄</div>
+    <h2 id="modalTitle">Świąteczna niespodzianka</h2>
+    <p id="modalText"></p>
+    <button class="btn" id="modalOk">Dziękuję!</button>
+  </article>
+</div>
+<!-- Supabase JS CDN: używany jest wyłącznie publiczny klucz publishable. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+/* =========================================================
+   KONFIGURACJA SUPABASE
+   Klucz publishable jest przeznaczony do użycia w przeglądarce.
+   Nigdy nie umieszczaj tutaj klucza service_role / secret.
+   ========================================================= */
+const SUPABASE_URL = "https://evxloeweokbmdzyybgud.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_6poUU1xc4LKGsQxgg_hiCA_rqHMGUEY";
+const supabaseClient = window.supabase?.createClient
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+  : null;
+
+/* Treści można swobodnie edytować. Każdy numer ma własną niespodziankę. */
+const surprises = [
+  {icon:"🕯️",title:"Chwila spokoju",text:"Zapal świeczkę, usiądź wygodnie i przez minutę pomyśl o jednej dobrej rzeczy, która spotkała Cię w tym roku."},
+  {icon:"🍪",title:"Zapach Świąt",text:"Ciekawostka: cynamon to jedna z najstarszych przypraw używanych przez ludzi. Dziś przygotuj coś pachnącego — choćby herbatę z cynamonem."},
+  {icon:"💌",title:"Mały gest",text:"Wyślij komuś miłą wiadomość. Kilka ciepłych słów potrafi rozjaśnić nawet najbardziej pochmurny dzień."},
+  {icon:"🎶",title:"Świąteczna melodia",text:"Włącz ulubioną świąteczną piosenkę i posłuchaj jej od początku do końca. Dziś nie trzeba się nigdzie spieszyć."},
+  {icon:"⭐",title:"Dobra myśl",text:"„Najpiękniejsze prezenty nie mieszczą się pod choinką — to czas, uwaga i życzliwość.” Podziel się dziś czymś dobrym."},
+  {icon:"☕",title:"Ciepły kubek",text:"Zrób sobie gorącą czekoladę, herbatę lub kakao. Poświęć kilka minut tylko na odpoczynek."},
+  {icon:"❄️",title:"Zimowa ciekawostka",text:"Nie istnieją dwa identyczne płatki śniegu w typowych warunkach naturalnych — ich kształt zależy od drogi, temperatury i wilgotności."},
+  {icon:"🎁",title:"Tajemniczy prezent",text:"Przygotuj drobną niespodziankę dla kogoś bliskiego. Nie musi być kupiona — może to być własnoręczna kartka."},
+  {icon:"📚",title:"Wieczór z opowieścią",text:"Znajdź dziś 10 minut na książkę, opowiadanie lub historię, którą lubisz. Zrób sobie małą przerwę od ekranów."},
+  {icon:"🧤",title:"Pomocna dłoń",text:"Zrób coś dobrego bez oczekiwania na podziękowanie: pomóż w domu, ustąp miejsca albo wesprzyj kogoś dobrym słowem."},
+  {icon:"🌟",title:"Lista wdzięczności",text:"Wymień w myślach trzy rzeczy, za które jesteś wdzięczny. Mogą być zupełnie małe — właśnie takie często znaczą najwięcej."},
+  {icon:"🍊",title:"Świąteczny aromat",text:"Pomarańcza, goździki i cynamon — te zapachy wielu osobom przypominają Boże Narodzenie. Stwórz dziś własną zimową kompozycję."},
+  {icon:"🧩",title:"Małe wyzwanie",text:"Wymyśl trzy rzeczy, które zaczynają się na literę „Ś” i kojarzą Ci się ze świętami. Ile udało Ci się znaleźć?"},
+  {icon:"🦌",title:"Reniferowa ciekawostka",text:"Renifery mają szerokie racice, które pomagają im chodzić po śniegu i mokrym podłożu. Natura świetnie przygotowała je na zimę!"},
+  {icon:"📸",title:"Zatrzymaj chwilę",text:"Zrób dziś jedno zdjęcie czegoś, co sprawia Ci przyjemność. Zbuduj własną kolekcję małych dobrych chwil."},
+  {icon:"🎨",title:"Kreatywny dzień",text:"Narysuj świąteczną gwiazdkę, choinkę lub bałwana. Nie liczy się efekt — liczy się dobra zabawa."},
+  {icon:"🧣",title:"Zimowy spacer",text:"Jeśli możesz, wybierz się na krótki spacer. Zwróć uwagę na światła, zimowe niebo i dźwięki wokół Ciebie."},
+  {icon:"🤝",title:"Czas dla bliskich",text:"Porozmawiaj dziś z kimś bliskim bez pośpiechu. Odłóż telefon i poświęć tej osobie pełną uwagę."},
+  {icon:"🔔",title:"Dźwięk Świąt",text:"Dawniej dzwonki i dzwoneczki miały odstraszać złe moce i przynosić szczęście. Dziś niech przypominają Ci o nadchodzącej radości."},
+  {icon:"🧁",title:"Słodka tradycja",text:"W wielu domach świąteczne wypieki mają rodzinne receptury przekazywane z pokolenia na pokolenie. Zapytaj bliskich o ich ulubiony przepis."},
+  {icon:"💫",title:"Życzenie",text:"Pomyśl życzenie na nadchodzący rok. Zapisz je gdzieś bezpiecznie i wróć do niego za dwanaście miesięcy."},
+  {icon:"🎄",title:"Coraz bliżej",text:"Sprawdź, czy masz już przygotowane świąteczne dekoracje. Jeśli nie — jedna mała ozdoba wystarczy, by poczuć atmosferę."},
+  {icon:"❤️",title:"Podaruj dobro",text:"Zrób dziś komuś komplement. Szczery, prosty i konkretny. Dobre słowa zostają z nami na długo."},
+  {icon:"🎅",title:"Wigilia!",text:"To już 24 grudnia! Życzę Ci spokojnych, ciepłych Świąt, pełnych bliskości, uśmiechu i pięknych chwil. Wesołych Świąt!"}
+];
+
+/* Stała, przemieszana kolejność numerów — nie zmienia się po odświeżeniu. */
+const doorOrder = [8,21,3,16,1,12,24,6,18,10,4,22,14,2,19,7,23,11,5,17,9,20,13,15];
+const STORAGE_KEY = "advent_calendar_2026_opened";
+let openedDays = loadLocalProgress();
+let currentUser = null;
+let toastTimer = null;
+
+function loadLocalProgress(){
+  try{
+    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(value) ? [...new Set(value.filter(n => Number.isInteger(n) && n >= 1 && n <= 24))] : [];
+  }catch{return [];}
+}
+function saveLocalProgress(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(openedDays));
+  updateCounter();
+}
+function updateCounter(){
+  document.getElementById("counter").textContent = `${openedDays.length} / 24 otwarte`;
+}
+function canOpen(day){
+  const now = new Date();
+  return now.getMonth() === 11 && now.getDate() >= day;
+}
+function dateMessage(){
+  const now = new Date();
+  const el = document.getElementById("dateStatus");
+  if(now.getMonth() !== 11) el.textContent = "Okienka będą otwierane w grudniu. Wróć, gdy rozpocznie się adwentowa przygoda.";
+  else el.innerHTML = `Dziś jest <strong>${now.getDate()} grudnia</strong>. Otwórz swoje dzisiejsze okienko!`;
+}
+function renderCalendar(){
+  const grid = document.getElementById("calendar");
+  grid.innerHTML = "";
+  doorOrder.forEach(day => {
+    const isOpened = openedDays.includes(day);
+    const available = canOpen(day);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `door ${isOpened ? "opened" : available ? "available" : "locked"}`;
+    button.dataset.day = day;
+    button.setAttribute("aria-label", `Okienko ${day}${isOpened ? ", otwarte" : available ? ", dostępne" : ", zablokowane"}`);
+    button.innerHTML = `
+      <span class="number">${String(day).padStart(2,"0")}</span>
+      <span class="label">${isOpened ? "Odkryte" : available ? "Otwórz mnie" : "Zamknięte"}</span>
+      <span class="door-face" aria-hidden="true"><span><span class="number">${String(day).padStart(2,"0")}</span><span class="label">Niespodzianka</span></span></span>`;
+    button.addEventListener("click", () => handleDoor(day, button));
+    grid.appendChild(button);
+  });
+  updateCounter();
+  dateMessage();
+}
+function showToast(message){
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+}
+
+/* 24 różne świąteczne mini-wyzwania — dzień ma własną grę. */
+const miniGames = [
+ {type:"quiz",title:"Świąteczny detektyw",desc:"Które z tych zwierząt nie ciągnie sań Mikołaja?",opts:["Renifer","Koń","Delfin"],answer:2},
+ {type:"math",title:"Fabryka prezentów",desc:"Elf zapakował 7 prezentów, a potem jeszcze 5. Ile ma razem?",answer:"12",placeholder:"Wpisz wynik"},
+ {type:"sequence",title:"Zimowy ciąg",desc:"Jaka liczba powinna pojawić się dalej? 2 · 4 · 6 · 8 · ?",opts:["9","10","12"],answer:1},
+ {type:"scramble",title:"Poplątane słowo",desc:"Ułóż z liter świąteczne słowo: O H C I N K A",answer:"choinka",placeholder:"Wpisz słowo"},
+ {type:"odd",title:"Co tu nie pasuje?",desc:"Wybierz element, który nie pasuje do zimowego zestawu.",opts:["❄️","🧤","🍉","⛄"],answer:2},
+ {type:"memory",title:"Pamięć elfa",desc:"Zapamiętaj kolejność symboli, a potem odtwórz ją klikając przyciski.",sequence:["⭐","🎄","🎁"]},
+ {type:"hangman",title:"Wisielec po świątecznemu",desc:"Odgadnij zimowe hasło literka po literce, zanim bałwanek się roztopi."},
+ {type:"wordle",title:"Świąteczne Wordle",desc:"Odgadnij pięcioliterowe słowo w maksymalnie sześciu próbach."},
+ {type:"puzzle",title:"Przesuwanka",desc:"Ułóż kafelki w prawidłowej kolejności. Przesuwaj elementy na puste pole."},
+ {type:"riddle",title:"Zagadka zimowa",desc:"Co spada z nieba, jest białe i topnieje w dłoni?",opts:["Piasek","Śnieg","Liść"],answer:1},
+ {type:"order",title:"Porządek elfów",desc:"Co powinno być pierwsze podczas ubierania choinki?",opts:["Bombki","Łańcuchy i ozdoby","Lampki"],answer:2},
+ {type:"typing",title:"Szybki list",desc:"Przepisz dokładnie słowo: MIKOŁAJ",answer:"mikołaj",placeholder:"Przepisz słowo"},
+ {type:"mines",title:"Saper na śniegu",desc:"Odkryj bezpieczne pola, omijając ukryte pod śniegiem grudki lodu."},
+ {type:"quiz",title:"Mistrz tradycji",desc:"Ile potraw tradycyjnie podaje się na polskiej Wigilii?",opts:["7","12","15"],answer:1},
+ {type:"sudoku",title:"Świąteczne Sudoku",desc:"Uzupełnij planszę 4×4 symbolami choinki, prezentu, gwiazdy i bałwanka."},
+ {type:"scramble",title:"Tajemniczy napis",desc:"Odszyfruj słowo: A K O K A",answer:"kakao",placeholder:"Wpisz słowo"},
+ {type:"whack",title:"Uderz w Grincha",desc:"Kliknij Grincha 6 razy. Masz 25 sekund — tym razem będzie łatwiej."},
+ {type:"memory",title:"Sekwencja prezentów",desc:"Zapamiętaj krótką sekwencję 3 symboli i odtwórz ją. Możesz próbować ponownie bez limitu.",sequence:["🎁","🔔","⭐"]},
+ {type:"snake",title:"Świąteczny Snake",desc:"Zbierz 5 pierniczków. Wąż porusza się wolniej, a przejazd przez krawędź planszy przenosi na drugą stronę."},
+ {type:"pacman",title:"Pac-Man w fabryce zabawek",desc:"Zbieraj cukierki w labiryncie i uciekaj przed złośliwymi skrzatami."},
+ {type:"count",title:"Prezenty pod choinką",desc:"Policz prezenty: 🎁 🎁 🎁 🎁 🎁 🎁 🎁 🎁",opts:["6","7","8"],answer:2},
+ {type:"riddle",title:"Co to za pomocnik?",desc:"Ma czerwony nos, ciągnie sanie i prowadzi zaprzęg.",opts:["Renifer","Pingwin","Lis"],answer:0},
+ {type:"order",title:"Przygotowania do świąt",desc:"Co robimy najczęściej na samym końcu przygotowań choinki?",opts:["Ustawiamy drzewko","Wieszamy bombki","Zakładamy czubek"],answer:2},
+ {type:"typing",title:"Ostatni telegram",desc:"Przepisz świąteczne hasło: WESOŁYCH ŚWIĄT",answer:"wesołych świąt",placeholder:"Wpisz hasło"}
+];
+let activeGameDay=null, gameTimer=null, reactionReady=false, memoryInput=[];
+let activeGameCleanup=()=>{};
+function resetActiveGame(){
+  try{activeGameCleanup();}catch(e){console.warn(e);}
+  activeGameCleanup=()=>{};
+  clearTimeout(gameTimer);
+}
+function openMiniGame(day){
+ resetActiveGame();
+ activeGameDay=day; reactionReady=false; memoryInput=[];
+ const g=miniGames[day-1];
+ document.getElementById("gameKicker").textContent=`WYZWANIE · DZIEŃ ${day}`;
+ document.getElementById("gameTitle").textContent=g.title;
+ document.getElementById("gameInstruction").textContent=g.desc;
+ document.getElementById("gameFeedback").textContent="";
+ document.getElementById("gameFeedback").classList.remove("game-success");
+ const area=document.getElementById("gameArea"); area.innerHTML="";
+ document.getElementById("gameModal").classList.add("show");
+ if([7,8,9,13,15,17,18,19,20].includes(day)){
+   runFixedMiniGame(day,area);
+   return;
+ }
+ const feedback=document.getElementById("gameFeedback");
+ const success=()=>{
+   if(activeGameDay!==day)return;
+   resetActiveGame();
+   feedback.textContent="Świetnie! Wyzwanie ukończone. Otwieram okienko…";
+   feedback.classList.add("game-success");
+   [...area.querySelectorAll("button,input")].forEach(x=>x.disabled=true);
+   setTimeout(()=>finishMiniGame(day),650);
+ };
+ const fail=()=>{feedback.classList.remove("game-success");feedback.textContent="Nie tym razem. Spróbuj ponownie!";};
+ const addChoices=(opts,answer)=>opts.forEach((v,i)=>{const b=document.createElement("button");b.className="game-option";b.textContent=v;b.onclick=()=>i===answer?success():fail();area.appendChild(b);});
+ const addInput=(check)=>{const input=document.createElement("input");input.className="game-input";input.placeholder=g.placeholder||"Wpisz odpowiedź";input.autocomplete="off";const b=document.createElement("button");b.className="game-btn";b.textContent="Sprawdź";b.onclick=()=>check(input.value.trim());input.addEventListener("keydown",e=>{if(e.key==="Enter")b.click();});area.append(input,b);input.focus();};
+ if(["quiz","sequence","odd","color","count","riddle","order"].includes(g.type)) addChoices(g.opts,g.answer);
+ else if(["math","scramble","typing"].includes(g.type)) addInput(v=>{
+   const norm=x=>x.trim().toLocaleLowerCase("pl-PL").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
+   norm(v)===norm(g.answer)?success():fail();
+ });
+ else if(g.type==="memory"){
+   const display=document.createElement("div");display.style.cssText="width:100%;font-size:30px;letter-spacing:8px";display.textContent=g.sequence.join(" ");area.appendChild(display);
+   const start=document.createElement("button");start.className="game-btn";start.textContent="Zapamiętałem — ukryj symbole";area.appendChild(start);
+   start.onclick=()=>{display.textContent="?  ?  ?";start.remove();["⭐","🎄","🎁","🔔","❄️"].forEach(sym=>{const b=document.createElement("button");b.className="game-option";b.textContent=sym;b.onclick=()=>{memoryInput.push(sym);b.disabled=true;if(memoryInput.length===g.sequence.length){if(memoryInput.every((x,j)=>x===g.sequence[j]))success();else{fail();memoryInput=[];area.querySelectorAll("button").forEach(x=>x.disabled=false);}}};area.appendChild(b);});};
+ }
+ else if(g.type==="reaction"){
+   const b=document.createElement("button");b.className="game-btn";b.textContent="Czekaj na sygnał…";b.disabled=true;area.appendChild(b);
+   gameTimer=setTimeout(()=>{if(activeGameDay!==day)return;reactionReady=true;b.disabled=false;b.textContent="TERAZ! KLIKNIJ!";b.onclick=success;},1200+Math.random()*2200);
+ }
+}
+function runFixedMiniGame(day,area){
+ const feedback=document.getElementById("gameFeedback");
+ const say=(t,good=false)=>{feedback.textContent=t;feedback.classList.toggle("game-success",good);};
+ const finish=()=>{if(activeGameDay!==day)return;resetActiveGame();say("Ukończono! Otwieram okienko…",true);setTimeout(()=>finishMiniGame(day),550);};
+ const button=(label,fn,cls="game-option")=>{const b=document.createElement("button");b.className=cls;b.textContent=label;b.addEventListener("click",fn);return b;};
+ const replay=(fn,label="Zagraj ponownie")=>{area.innerHTML="";area.appendChild(button(label,fn,"game-btn"));};
+ const heading=(t)=>{const d=document.createElement("div");d.style.cssText="width:100%;font:13px Arial,sans-serif;color:#d9e8dc;margin:3px 0 8px";d.textContent=t;area.appendChild(d);};
+ const makeGrid=(cols)=>{const d=document.createElement("div");d.style.cssText=`display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:5px;width:min(100%,390px);margin:0 auto`;area.appendChild(d);return d;};
+
+ // DZIEŃ 7 — wisielec: litery, pomyłki i topniejący bałwan.
+ if(day===7){
+  const words=["CHOINKA","PIERNIK","RENIFER","GWIAZDA","PREZENT","MIKOLAJ","BALWANEK","SANIE"];
+  let word=words[Math.floor(Math.random()*words.length)],used=[],mistakes=0;
+  const draw=()=>{
+   area.innerHTML="";heading("Odgadnij hasło, zanim bałwanek się roztopi. Pomyłki: "+mistakes+"/6");
+   const snow=document.createElement("div");snow.style.cssText="font-size:48px;width:100%";snow.textContent=["☃️","⛄","🌨️","🌧️","💧","🫠","💨"][mistakes];area.appendChild(snow);
+   const wordEl=document.createElement("div");wordEl.style.cssText="width:100%;font:bold 23px monospace;letter-spacing:5px;margin:8px 0 14px";wordEl.textContent=word.split("").map(x=>used.includes(x)?x:"_ ").join(" ");area.appendChild(wordEl);
+   const keys=makeGrid(7);"AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUVWYZŹŻ".split("").forEach(ch=>{const b=button(ch,()=>{if(used.includes(ch))return;used.push(ch);if(!word.includes(ch))mistakes++;if(word.split("").every(x=>used.includes(x))){finish();return;}if(mistakes>=6){area.innerHTML="";heading("Bałwanek się roztopił. Spróbuj jeszcze raz!");area.appendChild(button("Jeszcze raz",()=>runFixedMiniGame(7,area),"game-btn"));return;}draw();});b.disabled=used.includes(ch);b.style.minWidth="0";b.style.padding="9px 5px";keys.appendChild(b);});
+  };draw();return;
+ }
+
+ // DZIEŃ 8 — Wordle, 5 liter / 6 prób.
+ if(day===8){
+  const words=["SANIE","KOMIN","MROZY","BOMBA","KAKAO","NOCNA","LAMPY","SZRON"];
+  const target=words[Math.floor(Math.random()*words.length)];let guesses=[];
+  const normalize=v=>v.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const draw=()=>{
+   area.innerHTML="";heading("Wpisz pięcioliterowe słowo. Zielony = dobre miejsce, żółty = litera występuje.");
+   const board=makeGrid(5);board.style.maxWidth="300px";
+   for(let r=0;r<6;r++)for(let c=0;c<5;c++){
+    const cell=document.createElement("div");cell.style.cssText="height:43px;display:grid;place-items:center;border:1px solid #c9ad6a88;border-radius:6px;font:bold 18px Arial;background:#071b19";
+    if(guesses[r]){
+      const guess=guesses[r];cell.textContent=guess[c];
+      const remaining=target.split("");let states=Array(5).fill("#4a3030");
+      for(let i=0;i<5;i++)if(guess[i]===target[i]){states[i]="#26734e";remaining[i]=null;}
+      for(let i=0;i<5;i++)if(states[i]!=="#26734e"){const pos=remaining.indexOf(guess[i]);if(pos>=0){states[i]="#92752d";remaining[pos]=null;}}
+      cell.style.background=states[c];
+    }
+    board.appendChild(cell);
+   }
+   if(guesses.length>=6)return;
+   const input=document.createElement("input");input.className="game-input";input.maxLength=5;input.placeholder="5 liter";input.autocomplete="off";input.style.marginTop="12px";
+   const check=button("Sprawdź",()=>submit(),"game-btn");
+   function submit(){const v=normalize(input.value.trim());if(v.length!==5){say("Wpisz dokładnie 5 liter.");return;}guesses.push(v);if(v===target){finish();return;}if(guesses.length===6){area.innerHTML="";heading("Koniec prób. Spróbuj ponownie z nowym słowem.");area.appendChild(button("Nowe słowo",()=>runFixedMiniGame(8,area),"game-btn"));return;}draw();}
+   input.addEventListener("keydown",e=>{if(e.key==="Enter")submit();});area.append(input,check);input.focus();
+  };draw();return;
+ }
+
+ // DZIEŃ 9 — przesuwanka 3x3, tasowana legalnymi ruchami.
+ if(day===9){
+  let tiles,moves=0;
+  const solved=()=>tiles.every((v,i)=>v===(i===8?0:i+1));
+  const draw=()=>{area.innerHTML="";heading("Ułóż liczby od 1 do 8. Puste pole służy do przesuwania kafelków.");const grid=makeGrid(3);grid.style.maxWidth="285px";tiles.forEach((v,i)=>{const b=button(v||"",()=>{const z=tiles.indexOf(0);if(Math.abs(Math.floor(i/3)-Math.floor(z/3))+Math.abs(i%3-z%3)!==1)return;[tiles[i],tiles[z]]=[tiles[z],tiles[i]];moves++;if(solved()){finish();return;}draw();});b.style.height="78px";b.style.fontSize="25px";b.style.padding="5px";if(!v){b.style.opacity=".2";b.disabled=true;}grid.appendChild(b);});heading("Ruchy: "+moves);area.appendChild(button("Wymieszaj ponownie",()=>runFixedMiniGame(9,area),"game-btn"));};
+  tiles=[1,2,3,4,5,6,7,8,0];let prev=-1;for(let n=0;n<100;n++){const z=tiles.indexOf(0),opts=[z-3,z+3,...(z%3?[z-1]:[]),...(z%3<2?[z+1]:[])].filter(i=>i>=0&&i<9&&i!==prev);const pick=opts[Math.floor(Math.random()*opts.length)];prev=z;[tiles[z],tiles[pick]]=[tiles[pick],tiles[z]];}if(solved())[tiles[0],tiles[1]]=[tiles[1],tiles[0]];draw();return;
+ }
+
+ // DZIEŃ 13 — Saper: 8x8, 10 min, pierwsze kliknięcie bezpieczne.
+ if(day===13){
+  const N=8,M=6;let cells=[],opened=new Set(),flags=new Set(),started=false,ended=false;
+  const init=safe=>{cells=Array.from({length:64},()=>({mine:false,n:0}));opened.clear();flags.clear();let count=0;while(count<M){let i=Math.floor(Math.random()*64);if(i===safe||cells[i].mine)continue;cells[i].mine=true;count++;}cells.forEach((cell,i)=>{if(cell.mine)return;let r=i>>3,c=i%8;for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){let rr=r+y,cc=c+x;if(rr>=0&&rr<8&&cc>=0&&cc<8&&cells[rr*8+cc].mine)cell.n++;}});started=true;};
+  const draw=()=>{area.innerHTML="";heading("Odkryj bezpieczne pola. Jest tylko 6 min. Kliknij prawym przyciskiem, aby postawić flagę.");const grid=makeGrid(8);grid.style.maxWidth="360px";cells.forEach((cell,i)=>{const b=button(opened.has(i)?(cell.mine?"💣":cell.n||"·"):(flags.has(i)?"🚩":"❄"),()=>reveal(i));b.style.minWidth="0";b.style.padding="7px 0";b.style.fontSize="15px";b.style.background=opened.has(i)?"#315c50":"#0a211d";b.addEventListener("contextmenu",e=>{e.preventDefault();if(ended||opened.has(i))return;flags.has(i)?flags.delete(i):flags.add(i);draw();});grid.appendChild(b);});heading("Odkryte: "+opened.size+" / 58 · Flagi: "+flags.size);};
+  const reveal=i=>{if(ended||opened.has(i)||flags.has(i))return;if(!started)init(i);if(cells[i].mine){ended=true;draw();say("Trafiłeś na grudkę lodu! Spróbuj ponownie.");area.appendChild(button("Nowa plansza",()=>runFixedMiniGame(13,area),"game-btn"));return;}const flood=k=>{if(opened.has(k)||flags.has(k)||cells[k].mine)return;opened.add(k);if(cells[k].n===0){let r=k>>3,c=k%8;for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){let rr=r+y,cc=c+x;if(rr>=0&&rr<8&&cc>=0&&cc<8)flood(rr*8+cc);}}};flood(i);if(opened.size===58){finish();return;}draw();};
+  cells=Array.from({length:64},()=>({mine:false,n:0}));draw();return;
+ }
+
+ // DZIEŃ 15 — Sudoku 4x4.
+ if(day===15){
+  const solution=[[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]];
+  const puzzle=[[1,0,0,4],[0,4,1,0],[2,0,4,0],[4,3,0,1]];
+  let values=puzzle.map(r=>r.slice());const fixed=puzzle.map(r=>r.map(v=>v!==0));let selected=1;const icons=["","🎄","🎁","⭐","☃️"];
+  const draw=()=>{area.innerHTML="";heading("Uzupełnij planszę 4×4. W każdym wierszu, kolumnie i kwadracie 2×2 symbole nie mogą się powtarzać.");const grid=makeGrid(4);grid.style.maxWidth="270px";values.forEach((row,r)=>row.forEach((v,c)=>{const b=button(v?icons[v]:"",()=>{if(fixed[r][c])return;values[r][c]=selected;draw();});b.style.height="58px";b.style.fontSize="25px";b.style.padding="3px";if(fixed[r][c])b.style.background="#765e32";grid.appendChild(b);}));const picks=document.createElement("div");picks.style.cssText="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;width:100%;margin-top:8px";icons.slice(1).forEach((ic,i)=>picks.appendChild(button(ic,()=>{selected=i+1;say("Wybrano "+ic);},"game-btn")));area.appendChild(picks);area.appendChild(button("Sprawdź rozwiązanie",()=>{if(values.every((row,r)=>row.every((v,c)=>v===solution[r][c])))finish();else say("Jeszcze nie. Sprawdź wiersze, kolumny i pola 2×2.");},"game-btn"));area.appendChild(button("Wyczyść wpisane pola",()=>{values=puzzle.map(r=>r.slice());draw();},"game-btn"));};draw();return;
+ }
+
+ // DZIEŃ 17 — Whac-a-Grinch, łatwiejszy wariant.
+ if(day===17){
+  let hits=0,time=25,active=-1,ended=false;heading("Kliknij Grincha 6 razy w ciągu 25 sekund!");const stats=document.createElement("div");stats.style.cssText="width:100%;font:14px Arial;color:#f7e7b5";area.appendChild(stats);const grid=makeGrid(3);grid.style.maxWidth="300px";const holes=[];
+  const update=()=>{stats.textContent=`Czas: ${time}s · Trafienia: ${hits}/6`;holes.forEach((b,i)=>b.textContent=i===active?"👹":"🕳️");};
+  for(let i=0;i<9;i++){const b=button("🕳️",()=>{if(ended||i!==active)return;hits++;active=-1;if(hits>=6){ended=true;resetActiveGame();finish();return;}update();});b.style.height="75px";b.style.fontSize="27px";grid.appendChild(b);holes.push(b);}const move=setInterval(()=>{if(ended)return;active=Math.floor(Math.random()*9);update();},950);const clock=setInterval(()=>{if(ended)return;time--;update();if(time<=0){ended=true;resetActiveGame();say("Koniec czasu! Trafienia: "+hits+"/6.");area.appendChild(button("Spróbuj ponownie",()=>runFixedMiniGame(17,area),"game-btn"));}},1000);activeGameCleanup=()=>{clearInterval(move);clearInterval(clock);};update();return;
+ }
+
+ // DZIEŃ 18 — łatwiejsza pamięciówka: krótka sekwencja, bez limitu pomyłek.
+ if(day===18){
+  const sequence=["🎁","🔔","⭐"];const choices=["🎁","🔔","⭐","❄️","🎄"];
+  let input=[],showing=true;
+  const drawMemory=()=>{
+   area.innerHTML="";heading(showing?"Zapamiętaj kolejność symboli — za chwilę znikną.":"Klikaj symbole w zapamiętanej kolejności. Błędna próba nie kończy gry.");
+   const row=document.createElement("div");row.style.cssText="width:100%;font-size:38px;letter-spacing:10px;min-height:55px";row.textContent=showing?sequence.join(" "):"?  ?  ?";area.appendChild(row);
+   if(showing){const b=button("Gotowe — ukryj symbole",()=>{showing=false;drawMemory();},"game-btn");area.appendChild(b);return;}
+   const status=document.createElement("div");status.style.cssText="width:100%;font:13px Arial;color:#f7e7b5";status.textContent="Wybrane: "+input.length+"/3";area.appendChild(status);
+   const grid=makeGrid(3);grid.style.maxWidth="300px";
+   choices.forEach(sym=>grid.appendChild(button(sym,()=>{input.push(sym);if(input.length===3){if(input.every((v,i)=>v===sequence[i])){finish();return;}input=[];say("Prawie! Spróbuj jeszcze raz — kolejność została taka sama.");}drawMemory();})));
+   area.appendChild(button("Pokaż sekwencję",()=>{showing=true;input=[];drawMemory();},"game-btn"));
+  };drawMemory();return;
+ }
+
+ // DZIEŃ 19 — Snake, wolniejszy i z przechodzeniem przez krawędzie.
+ if(day===19){
+  heading("Steruj strzałkami, WASD lub przyciskami. Zbierz 5 pierniczków. Wąż porusza się wolniej i może przechodzić przez krawędzie.");const canvas=document.createElement("canvas");canvas.width=360;canvas.height=360;canvas.style.cssText="width:min(360px,100%);height:auto;border:1px solid #c9ad6a88;border-radius:8px;background:#08251f;touch-action:none";area.appendChild(canvas);const ctx=canvas.getContext("2d");const controls=document.createElement("div");controls.style.cssText="display:grid;grid-template-columns:repeat(3,55px);gap:5px;justify-content:center;width:100%";area.appendChild(controls);let snake=[{x:8,y:10},{x:7,y:10},{x:6,y:10}],dir={x:1,y:0},next={x:1,y:0},food={x:14,y:10},score=0,ended=false;const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};const setDir=d=>{if(d.x!==-dir.x||d.y!==-dir.y)next=d;};controls.append(button("⬆️",()=>setDir(dirs.up),"game-btn"));controls.append(button("⬅️",()=>setDir(dirs.left),"game-btn"));controls.append(button("⬇️",()=>setDir(dirs.down),"game-btn"));controls.append(button("➡️",()=>setDir(dirs.right),"game-btn"));const key=e=>{const map={ArrowUp:dirs.up,w:dirs.up,ArrowDown:dirs.down,s:dirs.down,ArrowLeft:dirs.left,a:dirs.left,ArrowRight:dirs.right,d:dirs.right};if(map[e.key]){e.preventDefault();setDir(map[e.key]);}};window.addEventListener("keydown",key);const spawn=()=>{do{food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};}while(snake.some(s=>s.x===food.x&&s.y===food.y));};const draw=()=>{ctx.fillStyle="#08251f";ctx.fillRect(0,0,360,360);ctx.font="20px Arial";ctx.fillText("🍪",food.x*18,food.y*18+17);snake.forEach((s,i)=>{ctx.fillStyle=i?"#3b9c70":"#e5c777";ctx.fillRect(s.x*18+1,s.y*18+1,16,16);});say("Pierniczki: "+score+"/5");};const tick=()=>{if(ended)return;dir=next;const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};const eating=h.x===food.x&&h.y===food.y;const body=eating?snake:snake.slice(0,-1);h.x=(h.x+20)%20;h.y=(h.y+20)%20;if(body.some(s=>s.x===h.x&&s.y===h.y)){ended=true;resetActiveGame();say("Koniec gry. Wynik: "+score+"/5.");area.appendChild(button("Zagraj ponownie",()=>runFixedMiniGame(19,area),"game-btn"));return;}snake.unshift(h);if(eating){score++;if(score>=5){ended=true;resetActiveGame();finish();return;}spawn();}else snake.pop();draw();};const timer=setInterval(tick,180);activeGameCleanup=()=>{clearInterval(timer);window.removeEventListener("keydown",key);};draw();return;
+ }
+
+ // DZIEŃ 20 — Pac-Man w fabryce zabawek.
+ if(day===20){
+  heading("Zbieraj wszystkie cukierki i unikaj skrzatów. Steruj strzałkami lub przyciskami.");const map=["###############","#.............#","#.###.###.###.#","#.....#.#.....#","###.#.#.#.#.###","#...#.....#...#","#.###.###.###.#","#.............#","###############"];
+  const W=15,H=9,canvas=document.createElement("canvas");canvas.width=360;canvas.height=216;canvas.style.cssText="width:min(360px,100%);height:auto;border:1px solid #c9ad6a88;border-radius:8px;background:#071b19;touch-action:none";area.appendChild(canvas);const ctx=canvas.getContext("2d");const controls=document.createElement("div");controls.style.cssText="display:grid;grid-template-columns:repeat(3,55px);gap:5px;justify-content:center;width:100%";area.appendChild(controls);let player={x:1,y:1},ghosts=[{x:13,y:7},{x:13,y:1}],dir={x:0,y:0},ended=false;const dots=new Set();map.forEach((row,y)=>row.split("").forEach((ch,x)=>{if(ch===".")dots.add(y*W+x);}));const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};const setDir=d=>dir=d;controls.append(button("⬆️",()=>setDir(dirs.up),"game-btn"));controls.append(button("⬅️",()=>setDir(dirs.left),"game-btn"));controls.append(button("⬇️",()=>setDir(dirs.down),"game-btn"));controls.append(button("➡️",()=>setDir(dirs.right),"game-btn"));const key=e=>{const m={ArrowUp:dirs.up,ArrowDown:dirs.down,ArrowLeft:dirs.left,ArrowRight:dirs.right};if(m[e.key]){e.preventDefault();setDir(m[e.key]);}};window.addEventListener("keydown",key);const wall=(x,y)=>!map[y]||map[y][x]==="#";const ghostMove=g=>{const opts=[dirs.up,dirs.down,dirs.left,dirs.right].filter(d=>!wall(g.x+d.x,g.y+d.y));if(!opts.length)return;opts.sort((a,b)=>(Math.abs(g.x+a.x-player.x)+Math.abs(g.y+a.y-player.y))-(Math.abs(g.x+b.x-player.x)+Math.abs(g.y+b.y-player.y)));const d=Math.random()<.75?opts[0]:opts[Math.floor(Math.random()*opts.length)];g.x+=d.x;g.y+=d.y;};const draw=()=>{ctx.fillStyle="#061916";ctx.fillRect(0,0,360,216);map.forEach((row,y)=>row.split("").forEach((ch,x)=>{if(ch==="#"){ctx.fillStyle="#24517a";ctx.fillRect(x*24,y*24,24,24);}else if(dots.has(y*W+x)){ctx.fillStyle="#f3d37d";ctx.beginPath();ctx.arc(x*24+12,y*24+12,3,0,Math.PI*2);ctx.fill();}}));ctx.font="20px Arial";ctx.fillText("🙂",player.x*24+1,player.y*24+21);ghosts.forEach(g=>ctx.fillText("👺",g.x*24+1,g.y*24+21));say("Cukierki: "+dots.size+" pozostało");};let ticks=0;const tick=()=>{if(ended)return;const nx=player.x+dir.x,ny=player.y+dir.y;if(!wall(nx,ny))player={x:nx,y:ny};dots.delete(player.y*W+player.x);if(++ticks%2===0)ghosts.forEach(ghostMove);draw();if(ghosts.some(g=>g.x===player.x&&g.y===player.y)){ended=true;resetActiveGame();say("Złapał Cię skrzat! Spróbuj ponownie.");area.appendChild(button("Zagraj ponownie",()=>runFixedMiniGame(20,area),"game-btn"));return;}if(dots.size===0){ended=true;resetActiveGame();finish();}};const timer=setInterval(tick,190);activeGameCleanup=()=>{clearInterval(timer);window.removeEventListener("keydown",key);};draw();return;
+ }
+}
+function finishMiniGame(day){
+ if(activeGameDay!==day)return;
+ resetActiveGame();
+ document.getElementById("gameModal").classList.remove("show");activeGameDay=null;
+ if(!openedDays.includes(day)){openedDays.push(day);openedDays.sort((a,b)=>a-b);saveLocalProgress();syncProgress();}
+ renderCalendar();showSurprise(day);
+}
+function closeMiniGame(){resetActiveGame();activeGameDay=null;document.getElementById("gameModal").classList.remove("show");}
+document.getElementById("gameClose").addEventListener("click",closeMiniGame);
+document.getElementById("gameModal").addEventListener("click",e=>{if(e.target.id==="gameModal")closeMiniGame();});
+
+function handleDoor(day, button){
+  if(!canOpen(day)){
+    button.classList.remove("shake");void button.offsetWidth;button.classList.add("shake");
+    showToast(`Jeszcze za wcześnie! Wróć ${day} grudnia.`);return;
+  }
+  if(openedDays.includes(day)){showSurprise(day);return;}
+  openMiniGame(day);
+}
+function showSurprise(day){
+  const item = surprises[day-1];
+  document.getElementById("modalDay").textContent = `DZIEŃ ${day} · GRUDNIA`;
+  document.getElementById("modalIcon").textContent = item.icon;
+  document.getElementById("modalTitle").textContent = item.title;
+  document.getElementById("modalText").textContent = item.text;
+  document.getElementById("modal").classList.add("show");
+  document.getElementById("modalOk").focus();
+}
+function closeModal(){document.getElementById("modal").classList.remove("show");}
+document.getElementById("closeModal").addEventListener("click",closeModal);
+document.getElementById("modalOk").addEventListener("click",closeModal);
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+/* =========================================================
+   SUPABASE — synchronizacja tylko dla zalogowanych osób.
+   Tabela public.advent_progress: player_id UUID (PK),
+   completed_days integer[], updated_at timestamptz.
+   RLS ogranicza odczyt i zapis do auth.uid().
+   ========================================================= */
+function setAuthNote(message){document.getElementById("authNote").textContent=message;}
+function setAuthUI(user){
+  currentUser = user || null;
+  document.getElementById("logoutBtn").hidden = !user;
+  document.getElementById("loginBtn").hidden = !!user;
+  document.getElementById("signupBtn").hidden = !!user;
+  setAuthNote(user ? `Zalogowano: ${user.email}. Postęp jest synchronizowany z chmurą.` : "Nie jesteś zalogowany — działa zapis lokalny.");
+}
+async function loadCloudProgress(){
+  if(!supabaseClient || !currentUser) return;
+  const {data,error} = await supabaseClient.from("advent_progress")
+    .select("completed_days").eq("player_id",currentUser.id).maybeSingle();
+  if(error){setAuthNote("Błąd pobierania postępu: "+error.message);return;}
+  if(data && Array.isArray(data.completed_days)){
+    openedDays = [...new Set([...openedDays,...data.completed_days])].filter(n=>Number.isInteger(n)&&n>=1&&n<=24).sort((a,b)=>a-b);
+    saveLocalProgress();
+    await syncProgress();
+    renderCalendar();
+  }else{
+    await syncProgress();
+  }
+}
+async function syncProgress(){
+  if(!supabaseClient || !currentUser) return;
+  const {error} = await supabaseClient.from("advent_progress").upsert({
+    player_id:currentUser.id,
+    completed_days:openedDays,
+    updated_at:new Date().toISOString()
+  },{onConflict:"player_id"});
+  if(error) setAuthNote("Nie udało się zsynchronizować: "+error.message);
+  else setAuthNote(`Zalogowano: ${currentUser.email}. Postęp zapisany w chmurze.`);
+}
+async function authAction(mode){
+  if(!supabaseClient){setAuthNote("Nie udało się załadować biblioteki Supabase. Sprawdź połączenie z internetem.");return;}
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  if(!email || !password){setAuthNote("Wpisz adres e-mail i hasło.");return;}
+  if(password.length<6){setAuthNote("Hasło musi mieć co najmniej 6 znaków.");return;}
+  setAuthNote("Chwileczkę…");
+  const result = mode==="signup"
+    ? await supabaseClient.auth.signUp({email,password})
+    : await supabaseClient.auth.signInWithPassword({email,password});
+  if(result.error){setAuthNote("Błąd: "+result.error.message);return;}
+  if(mode==="signup" && !result.data.session){
+    setAuthNote("Konto utworzone. Sprawdź pocztę i potwierdź adres e-mail, a następnie się zaloguj.");
+    return;
+  }
+  setAuthUI(result.data.user);
+  await loadCloudProgress();
+}
+document.getElementById("loginBtn").addEventListener("click",()=>authAction("login"));
+document.getElementById("signupBtn").addEventListener("click",()=>authAction("signup"));
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  if(!supabaseClient)return;
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){setAuthNote("Błąd wylogowania: "+error.message);return;}
+  setAuthUI(null);
+});
+async function initAuth(){
+  if(!supabaseClient){setAuthNote("Tryb lokalny: biblioteka Supabase jest niedostępna.");return;}
+  const {data:{session}}=await supabaseClient.auth.getSession();
+  setAuthUI(session?.user || null);
+  if(session?.user) await loadCloudProgress();
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{setAuthUI(session?.user||null);});
+}
+
+/* Delikatny, wydajny śnieg rysowany na canvasie. */
+(function snowEffect(){
+  const canvas=document.getElementById("snow"),ctx=canvas.getContext("2d");
+  let flakes=[],w=0,h=0,raf=0;
+  function resize(){
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    w=window.innerWidth;h=window.innerHeight;
+    canvas.width=w*dpr;canvas.height=h*dpr;
+    canvas.style.width=w+"px";canvas.style.height=h+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    flakes=Array.from({length:Math.min(95,Math.floor(w/11))},()=>({
+      x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+0.6,
+      speed:Math.random()*.65+.2,drift:Math.random()*.55-.275,alpha:Math.random()*.55+.2
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(const f of flakes){
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,250,230,${f.alpha})`;ctx.fill();
+      f.y+=f.speed;f.x+=f.drift+Math.sin(f.y*.008)*.18;
+      if(f.y>h+5){f.y=-5;f.x=Math.random()*w;}
+      if(f.x>w+5)f.x=-5;if(f.x< -5)f.x=w+5;
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  window.addEventListener("resize",resize,{passive:true});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(raf);else draw();});
+  resize();draw();
+})();
+
+renderCalendar();
+initAuth();
+</script>
+</body>
+</html>
